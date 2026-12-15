@@ -1,0 +1,50 @@
+
+name: Own pictures hourly
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: own-pictures
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow==11.3.0
+
+      - name: Generate random picture
+        run: |
+          python tools/picture/make_own_picture.py \
+            "$RUNNER_TEMP/own-picture"
+
+      - name: Publish image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view own-pictures \
+              --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create own-pictures \
+              --repo "$GITHUB_REPOSITORY" \
+              --prerelease --latest=false \
+              --title "Own pictures"
+          fi
+
+          gh release upload own-pictures \
+            "$RUNNER_TEMP/own-picture/own-picture.bin" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber

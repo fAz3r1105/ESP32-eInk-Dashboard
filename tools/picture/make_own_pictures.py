@@ -13,7 +13,7 @@ Optional:
 
 Writes:
     OUT_DIR/own-picture.bin        800 x 452, 1 bit, 45,200 bytes
-    OUT_DIR/own-picture-split.bin  400 x 452, 1 bit, 22,600 bytes
+    OUT_DIR/picture-split.bin  400 x 452, 1 bit, 22,600 bytes
 
 Bit format is identical to make_picture.py:
 row-major, 1 bit per pixel, MSB first, 1 = black.
